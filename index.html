@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE PINK ILLUSIONIST | 세계를 매혹시킬 22살의 테크 마술사</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Cinzel (고급스러운 무대 느낌의 세리프 폰트) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Sans+KR:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti (박수갈채 및 마법 효과용) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                        serif: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        pinkStage: {
+                            50: '#fff0f6',
+                            100: '#ffdeeb',
+                            200: '#fcc2d7',
+                            300: '#faa2c1',
+                            400: '#f783ac',
+                            500: '#f06595',
+                            600: '#e64980',
+                            700: '#d6336c',
+                            800: '#c2255c',
+                            900: '#a61e4d',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 3s infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(230, 73, 128, 0.4)' },
+                            '50%': { boxShadow: '0 0 30px rgba(230, 73, 128, 0.8)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 커스텀 스크롤바 및 카드 3D 플립 효과 */
+        body {
+            background-color: #ffe4ee; /* 요청하신 화사하고 로맨틱한 핑크 배경 */
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 192, 203, 0.8) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(255, 105, 180, 0.3) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(255, 182, 193, 0.7) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(240, 101, 149, 0.3) 0px, transparent 50%);
+            overflow-x: hidden;
+        }
+
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .card-flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* 반짝이는 별 파티클 배경 */
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.7;
+            animation: twinkle linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { opacity: 0.9; }
+            100% { transform: scale(1.2) rotate(180deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="text-pink-950 antialiased selection:bg-pink-500 selection:text-white relative">
+
+    <!-- 배경 반짝임 효과를 위한 컨테이너 -->
+    <div id="sparkle-container"></div>
+
+    <!-- 상단 네비게이션 바 -->
+    <nav class="sticky top-0 z-50 backdrop-blur-md bg-pink-100/80 border-b border-pink-300/60 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="#" class="flex items-center space-x-2 group">
+                    <span class="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-600 to-rose-400 text-white flex items-center justify-center shadow-md group-hover:rotate-12 transition-transform">
+                        <i class="fa-solid fa-hat-wizard"></i>
+                    </span>
+                    <span class="font-serif font-extrabold text-xl tracking-wider text-pink-800">PINK ILLUSION</span>
+                </a>
+                
+                <!-- 데스크톱 메뉴 -->
+                <div class="hidden md:flex space-x-8 font-semibold text-pink-900">
+                    <a href="#about" class="hover:text-pink-600 transition-colors">마술사 소개</a>
+                    <a href="#identity" class="hover:text-pink-600 transition-colors">나의 3가지 코드</a>
+                    <a href="#magic-show" class="hover:text-pink-600 transition-colors">시그니처 마술</a>
+                    <a href="#world-tour" class="hover:text-pink-600 transition-colors">세계 무대 로드맵</a>
+                    <a href="#applause" class="hover:text-pink-600 transition-colors">위대한 칭찬 남기기</a>
+                </div>
+
+                <!-- 기립박수 버튼 -->
+                <button onclick="triggerStandingOvation()" class="bg-gradient-to-r from-pink-600 to-rose-500 hover:from-pink-700 hover:to-rose-600 text-white font-bold py-2 px-4 rounded-full shadow-lg transform active:scale-95 transition-all flex items-center space-x-2 text-sm">
+                    <i class="fa-solid fa-hands-clapping"></i>
+                    <span>기립박수 보내기</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 히어로 섹션 (메인 무대) -->
+    <header class="relative z-10 pt-16 pb-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto text-center">
+        <div class="inline-flex items-center space-x-2 bg-white/80 backdrop-blur-sm border border-pink-300 px-4 py-1.5 rounded-full text-pink-700 font-bold text-sm mb-6 shadow-sm animate-bounce">
+            <i class="fa-solid fa-sparkles text-pink-500"></i>
+            <span>WORLD STAGE BOUND • 22-YEAR-OLD CODE MAGICIAN</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-pink-950 mb-6 leading-tight">
+            코드를 짜고, <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-rose-500 to-fuchsia-600">환상을 설계하다</span><br>
+            세계를 놀라게 할 <span class="underline decoration-pink-400 decoration-wavy underline-offset-8">마술사</span>
+        </h1>
+
+        <p class="max-w-2xl mx-auto text-lg sm:text-xl text-pink-900/80 font-medium mb-10 leading-relaxed">
+            22살, 컴퓨터소프트웨어공학의 정교한 알고리즘과<br class="hidden sm:inline">
+            둘째만의 유연하고 대담한 무대 장악력으로<br class="hidden sm:inline">
+            전 세계 관객들에게 <strong>위대한 찬사</strong>를 이끌어낼 차세대 일루셔니스트입니다.
+        </p>
+
+        <!-- 인터랙티브 액션 버튼 그룹 -->
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+            <a href="#magic-show" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-pink-600 hover:bg-pink-700 text-white font-bold text-lg shadow-xl shadow-pink-500/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>마술 무대 체험하기</span>
+            </a>
+            <button onclick="revealSecretProphecy()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/90 hover:bg-white text-pink-700 border-2 border-pink-400 font-bold text-lg shadow-md transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-crystal-ball"></i>
+                <span>나의 미래 예언 확인하기</span>
+            </button>
+        </div>
+
+        <!-- 예언 메시지 박스 (기본 숨김) -->
+        <div id="prophecy-box" class="hidden mt-8 max-w-xl mx-auto bg-white/95 border-2 border-pink-400 rounded-2xl p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center justify-center space-x-2 text-pink-600 font-bold mb-2">
+                <i class="fa-solid fa-star"></i>
+                <span>FISM 세계마술챔피언십 그랑프리 예언</span>
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <p id="prophecy-text" class="text-pink-950 font-semibold text-lg"></p>
+        </div>
+    </header>
+
+    <!-- 섹션 1: 나의 3가지 핵심 정체성 (22살 / 컴퓨터소프트웨어공학 / 둘째) -->
+    <section id="identity" class="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="font-serif text-sm font-bold tracking-widest text-pink-600 uppercase mb-2">IDENTITY & ALGORITHM</h2>
+            <h3 class="text-3xl sm:text-4xl font-black text-pink-950">나를 완성하는 3가지 마법의 원천</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- 카드 1: 22살의 패기 -->
+            <div class="bg-white/85 backdrop-blur-md rounded-3xl p-8 border border-pink-200 shadow-xl hover:shadow-pink-300/50 transition-all hover:-translate-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center text-2xl font-black mb-6 shadow-inner">
+                    22
+                </div>
+                <h4 class="text-2xl font-extrabold text-pink-900 mb-3">스물둘, 가장 찬란한 시작</h4>
+                <p class="text-pink-800/80 leading-relaxed mb-4">
+                    두려움보다 설렘이 앞서는 22살의 에너지! 낡은 마술의 틀을 깨고, 젊은 감각과 트렌디한 연출로 전 세계 관객의 심장을 뛰게 만듭니다.
+                </p>
+                <div class="pt-4 border-t border-pink-100 flex items-center text-sm font-bold text-pink-600">
+                    <i class="fa-solid fa-fire mr-2"></i> 무한한 열정 & 빠른 실행력
+                </div>
+            </div>
+
+            <!-- 카드 2: 컴퓨터소프트웨어공학 -->
+            <div class="bg-white/85 backdrop-blur-md rounded-3xl p-8 border border-pink-200 shadow-xl hover:shadow-pink-300/50 transition-all hover:-translate-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mb-6 shadow-inner">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <h4 class="text-2xl font-extrabold text-pink-900 mb-3">컴퓨터소프트웨어공학의 설계</h4>
+                <p class="text-pink-800/80 leading-relaxed mb-4">
+                    "충분히 발달한 과학 기술은 마법과 구별할 수 없다." 코딩의 논리적 구조, 알고리즘, IoT 및 AR 기술을 마술 트릭에 결합해 누구도 흉내 낼 수 없는 <strong>테크 일루전</strong>을 창조합니다.
+                </p>
+                <div class="pt-4 border-t border-pink-100 flex items-center text-sm font-bold text-rose-600">
+                    <i class="fa-solid fa-microchip mr-2"></i> 0과 1로 빚어내는 완벽한 트릭
+                </div>
+            </div>
+
+            <!-- 카드 3: 둘째의 DNA -->
+            <div class="bg-white/85 backdrop-blur-md rounded-3xl p-8 border border-pink-200 shadow-xl hover:shadow-pink-300/50 transition-all hover:-translate-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center text-2xl mb-6 shadow-inner">
+                    <i class="fa-solid fa-people-arrows"></i>
+                </div>
+                <h4 class="text-2xl font-extrabold text-pink-900 mb-3">둘째만의 눈치와 무대 장악력</h4>
+                <p class="text-pink-800/80 leading-relaxed mb-4">
+                    태어날 때부터 길러진 탁월한 관찰력과 상황 판단력! 관객의 미세한 시선 처리(Misdirection)와 심리 변화를 정확히 읽어내어 무대 위에서 완벽한 호흡을 만들어냅니다.
+                </p>
+                <div class="pt-4 border-t border-pink-100 flex items-center text-sm font-bold text-fuchsia-600">
+                    <i class="fa-solid fa-eye mr-2"></i> 독보적인 심리 파악 & 유연함
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 2: 인터랙티브 마술 체험 (카드 마술 & 심리 리딩) -->
+    <section id="magic-show" class="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="bg-gradient-to-br from-pink-600 via-rose-500 to-pink-700 rounded-[2.5rem] p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden">
+            <!-- 장식용 원형 빛 -->
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-pink-300/20 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10 text-center max-w-2xl mx-auto mb-10">
+                <span class="inline-block bg-white/20 backdrop-blur-sm px-4 py-1 rounded-full text-xs font-bold tracking-widest uppercase mb-3">
+                    INTERACTIVE STAGE
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-black mb-4">마술사의 시그니처 카드 마술</h2>
+                <p class="text-pink-100 text-base sm:text-lg">
+                    마음속으로 <strong>하나의 카드</strong>를 떠올린 뒤, 아래 4장의 신비한 핑크 카드 중 끌리는 카드를 클릭해 뒤집어 보세요! 당신의 생각을 읽어냅니다.
+                </p>
+            </div>
+
+            <!-- 4장의 인터랙티브 플립 카드 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto mb-8">
+                <!-- 카드 1 -->
+                <div onclick="flipMagicCard(this, '♠️ 스페이드 에이스', '당신은 정상에 오를 리더의 운명을 지녔군요!')" class="h-56 sm:h-64 perspective-1000 cursor-pointer group">
+                    <div class="card-inner relative w-full h-full transition-transform duration-700 transform-style-3d">
+                        <!-- 앞면 (뒷면 디자인) -->
+                        <div class="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-b from-pink-100 to-white border-4 border-pink-200 shadow-lg flex flex-col items-center justify-center p-4 group-hover:scale-105 transition-transform">
+                            <div class="w-full h-full border-2 border-dashed border-pink-400 rounded-xl flex flex-col items-center justify-center">
+                                <i class="fa-solid fa-wand-sparkles text-4xl text-pink-500 mb-2 animate-pulse"></i>
+                                <span class="font-serif font-bold text-pink-700 text-sm">CARD I</span>
+                            </div>
+                        </div>
+                        <!-- 뒷면 (공개 내용) -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-white text-pink-950 border-4 border-amber-300 shadow-xl flex flex-col items-center justify-center p-4 text-center">
+                            <span class="text-4xl mb-2">♠️</span>
+                            <h5 class="font-black text-lg text-pink-700 mb-1">ACE OF SPADES</h5>
+                            <p class="text-xs text-pink-800 font-medium">최고의 권위와 성공을 상징하는 카드입니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 카드 2 -->
+                <div onclick="flipMagicCard(this, '♥️ 하트 퀸', '전 세계 관객들이 당신의 무대에 사랑에 빠질 것입니다!')" class="h-56 sm:h-64 perspective-1000 cursor-pointer group">
+                    <div class="card-inner relative w-full h-full transition-transform duration-700 transform-style-3d">
+                        <div class="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-b from-pink-100 to-white border-4 border-pink-200 shadow-lg flex flex-col items-center justify-center p-4 group-hover:scale-105 transition-transform">
+                            <div class="w-full h-full border-2 border-dashed border-pink-400 rounded-xl flex flex-col items-center justify-center">
+                                <i class="fa-solid fa-heart text-4xl text-rose-500 mb-2 animate-pulse"></i>
+                                <span class="font-serif font-bold text-pink-700 text-sm">CARD II</span>
+                            </div>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-white text-pink-950 border-4 border-amber-300 shadow-xl flex flex-col items-center justify-center p-4 text-center">
+                            <span class="text-4xl mb-2 text-rose-600">♥️</span>
+                            <h5 class="font-black text-lg text-rose-600 mb-1">QUEEN OF HEARTS</h5>
+                            <p class="text-xs text-pink-800 font-medium">관객의 마음을 사로잡는 매혹의 카드입니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 카드 3 -->
+                <div onclick="flipMagicCard(this, '♦️ 다이아몬드 킹', '천재적인 소프트웨어 아이디어가 황금빛 찬사를 부릅니다!')" class="h-56 sm:h-64 perspective-1000 cursor-pointer group">
+                    <div class="card-inner relative w-full h-full transition-transform duration-700 transform-style-3d">
+                        <div class="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-b from-pink-100 to-white border-4 border-pink-200 shadow-lg flex flex-col items-center justify-center p-4 group-hover:scale-105 transition-transform">
+                            <div class="w-full h-full border-2 border-dashed border-pink-400 rounded-xl flex flex-col items-center justify-center">
+                                <i class="fa-solid fa-gem text-4xl text-fuchsia-500 mb-2 animate-pulse"></i>
+                                <span class="font-serif font-bold text-pink-700 text-sm">CARD III</span>
+                            </div>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-white text-pink-950 border-4 border-amber-300 shadow-xl flex flex-col items-center justify-center p-4 text-center">
+                            <span class="text-4xl mb-2 text-amber-500">♦️</span>
+                            <h5 class="font-black text-lg text-amber-600 mb-1">KING OF DIAMONDS</h5>
+                            <p class="text-xs text-pink-800 font-medium">혁신적인 기술과 빛나는 성취의 카드입니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 카드 4 -->
+                <div onclick="flipMagicCard(this, '🃏 로열 조커', '예측 불가능한 반전! 당신은 마술계의 게임 체인저입니다!')" class="h-56 sm:h-64 perspective-1000 cursor-pointer group">
+                    <div class="card-inner relative w-full h-full transition-transform duration-700 transform-style-3d">
+                        <div class="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-b from-pink-100 to-white border-4 border-pink-200 shadow-lg flex flex-col items-center justify-center p-4 group-hover:scale-105 transition-transform">
+                            <div class="w-full h-full border-2 border-dashed border-pink-400 rounded-xl flex flex-col items-center justify-center">
+                                <i class="fa-solid fa-crown text-4xl text-pink-600 mb-2 animate-pulse"></i>
+                                <span class="font-serif font-bold text-pink-700 text-sm">CARD IV</span>
+                            </div>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-white text-pink-950 border-4 border-amber-300 shadow-xl flex flex-col items-center justify-center p-4 text-center">
+                            <span class="text-4xl mb-2">🃏</span>
+                            <h5 class="font-black text-lg text-purple-700 mb-1">THE GRAND JOKER</h5>
+                            <p class="text-xs text-pink-800 font-medium">모든 한계를 뛰어넘는 기적의 카드입니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 마술 결과 메시지 출력 영역 -->
+            <div id="magic-result-banner" class="text-center min-h-[3.5rem] flex items-center justify-center">
+                <p class="bg-white/15 backdrop-blur-md px-6 py-2.5 rounded-full text-sm sm:text-base font-semibold text-pink-50 border border-white/30">
+                    ✨ 카드를 클릭하면 마술사의 메시지가 나타납니다!
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 3: 테크 매직 레퍼토리 (컴공 + 마술 융합 콘텐츠) -->
+    <section id="about" class="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+            <div>
+                <h2 class="font-serif text-sm font-bold tracking-widest text-pink-600 uppercase mb-2">REPERTOIRE & TECH</h2>
+                <h3 class="text-3xl sm:text-4xl font-black text-pink-950">오직 나만이 선보일 수 있는 시그니처 무대</h3>
+            </div>
+            <p class="text-pink-800 font-medium mt-4 md:mt-0">소프트웨어 공학도의 두뇌와 마술사의 손끝이 만났을 때</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white/90 rounded-3xl p-7 border border-pink-200 shadow-lg flex items-start space-x-5">
+                <div class="w-12 h-12 rounded-2xl bg-pink-600 text-white flex-shrink-0 flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-code-branch"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-pink-500 uppercase">ACT 01. ALGORITHMIC PREDICTION</span>
+                    <h4 class="text-xl font-extrabold text-pink-950 mt-1 mb-2">데이터 예언 일루전 (Data Prophecy)</h4>
+                    <p class="text-pink-800/80 text-sm leading-relaxed">
+                        관객 수백 명이 각자 스마트폰에 입력한 무작위 숫자와 단어들이 실시간으로 조합되어, 무대 위 봉인된 상자 속 예언서와 100% 일치하는 초대형 인터랙티브 멘탈리즘 쇼.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white/90 rounded-3xl p-7 border border-pink-200 shadow-lg flex items-start space-x-5">
+                <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex-shrink-0 flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-vr-cardboard"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-rose-500 uppercase">ACT 02. HOLOGRAPHIC MANIPULATION</span>
+                    <h4 class="text-xl font-extrabold text-pink-950 mt-1 mb-2">픽셀에서 현실로 (Pixel to Reality)</h4>
+                    <p class="text-pink-800/80 text-sm leading-relaxed">
+                        디스플레이 화면 속에서 움직이던 3D 그래픽 카드와 핑크빛 장미가 화면을 뚫고 실제 마술사의 손안으로 튀어나오는 증강현실(AR) 기반 매니퓰레이션.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white/90 rounded-3xl p-7 border border-pink-200 shadow-lg flex items-start space-x-5">
+                <div class="w-12 h-12 rounded-2xl bg-fuchsia-600 text-white flex-shrink-0 flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-shuffle"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-fuchsia-600 uppercase">ACT 03. BINARY CARDISTRY</span>
+                    <h4 class="text-xl font-extrabold text-pink-950 mt-1 mb-2">0과 1의 카디스트리 (Binary Shuffle)</h4>
+                    <p class="text-pink-800/80 text-sm leading-relaxed">
+                        컴퓨터의 이진 탐색 알고리즘처럼 정확하고 화려한 셔플 기술! 눈 깜짝할 사이에 52장의 카드가 관객이 원하는 순서대로 완벽하게 정렬되는 초고속 핸들링.
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white/90 rounded-3xl p-7 border border-pink-200 shadow-lg flex items-start space-x-5">
+                <div class="w-12 h-12 rounded-2xl bg-pink-500 text-white flex-shrink-0 flex items-center justify-center text-xl shadow-md">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-pink-500 uppercase">ACT 04. EMPATHY ILLUSION</span>
+                    <h4 class="text-xl font-extrabold text-pink-950 mt-1 mb-2">둘째의 독심술 (Second-Born Intuition)</h4>
+                    <p class="text-pink-800/80 text-sm leading-relaxed">
+                        평생 사람들을 관찰하며 터득한 둘째만의 섬세한 공감 능력과 심리 유도 기법으로, 관객의 가장 소중한 기억을 맞히고 따뜻한 감동을 선사하는 스토리텔링 마술.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 4: 세계적인 무대를 향한 로드맵 -->
+    <section id="world-tour" class="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div class="text-center mb-14">
+            <h2 class="font-serif text-sm font-bold tracking-widest text-pink-600 uppercase mb-2">ROAD TO GLOBAL STAGE</h2>
+            <h3 class="text-3xl sm:text-4xl font-black text-pink-950">위대한 찬사를 향한 월드 투어 로드맵</h3>
+        </div>
+
+        <div class="relative border-l-4 border-pink-400 ml-4 sm:ml-1/2 space-y-10 pl-8">
+            <!-- 스텝 1 -->
+            <div class="relative bg-white/90 rounded-2xl p-6 border border-pink-200 shadow-md">
+                <span class="absolute -left-[42px] top-6 w-6 h-6 rounded-full bg-pink-600 border-4 border-pink-100 shadow"></span>
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <span class="px-3 py-1 bg-pink-100 text-pink-700 font-bold text-xs rounded-full">PHASE 1 • 현재 (22세)</span>
+                    <span class="text-xs font-bold text-pink-500">대한민국 • 대학 & 루키 무대</span>
+                </div>
+                <h4 class="text-xl font-extrabold text-pink-950 mb-1">테크 매직 프로토타입 완성 및 국내 대회 석권</h4>
+                <p class="text-pink-800/80 text-sm">컴퓨터소프트웨어공학 전공 지식을 활용한 독창적 마술 도구 개발, 전국 대학 마술 대회 및 국내 매직 컨벤션 우승.</p>
+            </div>
+
+            <!-- 스텝 2 -->
+            <div class="relative bg-white/90 rounded-2xl p-6 border border-pink-200 shadow-md">
+                <span class="absolute -left-[42px] top-6 w-6 h-6 rounded-full bg-rose-500 border-4 border-pink-100 shadow"></span>
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <span class="px-3 py-1 bg-rose-100 text-rose-700 font-bold text-xs rounded-full">PHASE 2 • 세계로의 도약</span>
+                    <span class="text-xs font-bold text-rose-500">영국 에든버러 & 미국 브로드웨이</span>
+                </div>
+                <h4 class="text-xl font-extrabold text-pink-950 mb-1">에든버러 프린지 페스티벌 전석 매진 신화</h4>
+                <p class="text-pink-800/80 text-sm">"Pink Tech Illusion" 단독 쇼 런칭. 언어의 장벽을 넘어 시각적 충격과 감동으로 현지 언론의 별점 5개 만점 찬사 획득.</p>
+            </div>
+
+            <!-- 스텝 3 -->
+            <div class="relative bg-white/90 rounded-2xl p-6 border border-pink-200 shadow-md">
+                <span class="absolute -left-[42px] top-6 w-6 h-6 rounded-full bg-fuchsia-600 border-4 border-pink-100 shadow"></span>
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <span class="px-3 py-1 bg-fuchsia-100 text-fuchsia-700 font-bold text-xs rounded-full">PHASE 3 • 세계 정상</span>
+                    <span class="text-xs font-bold text-fuchsia-600">라스베이거스 & FISM 세계마술챔피언십</span>
+                </div>
+                <h4 class="text-xl font-extrabold text-pink-950 mb-1">세계 마술 올림픽 그랑프리 & 라스베이거스 레지던시 쇼</h4>
+                <p class="text-pink-800/80 text-sm">전 세계 마술사들의 꿈인 FISM 그랑프리 수상 및 라스베이거스 메인 극장 헤드라이너 등극. 수만 명 관객의 기립박수와 위대한 찬사 달성!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 섹션 5: 관객의 위대한 칭찬 & 기립박수 방명록 -->
+    <section id="applause" class="relative z-10 py-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <div class="bg-white/90 backdrop-blur-lg rounded-[2.5rem] p-8 sm:p-12 border-2 border-pink-300 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-pink-100 text-pink-600 text-3xl mb-4 animate-float">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <h3 class="text-3xl sm:text-4xl font-black text-pink-950 mb-3">세계 무대 위의 나에게 보내는 위대한 칭찬</h3>
+                <p class="text-pink-800">
+                    이미 세계적인 무대에 선 모습을 상상하며, 위대한 찬사와 응원의 메시지를 남겨보세요!<br>
+                    현재 누적 기립박수: <span id="applause-counter" class="font-black text-2xl text-pink-600">2,222</span> 회
+                </p>
+            </div>
+
+            <!-- 칭찬 입력 폼 -->
+            <form onsubmit="addPraiseMessage(event)" class="max-w-2xl mx-auto mb-10 flex flex-col sm:flex-row gap-3">
+                <input type="text" id="praise-author" placeholder="이름 또는 관객 국가 (예: 뉴욕 타임즈 평론가)" required
+                    class="sm:w-1/3 px-4 py-3.5 rounded-xl bg-pink-50 border border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-500 text-pink-950 placeholder-pink-400 font-medium">
+                <input type="text" id="praise-input" placeholder="위대한 칭찬 한마디를 입력하세요!" required
+                    class="sm:w-2/3 px-4 py-3.5 rounded-xl bg-pink-50 border border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-500 text-pink-950 placeholder-pink-400 font-medium">
+                <button type="submit" class="px-6 py-3.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-bold shadow-md transition-all whitespace-nowrap">
+                    찬사 남기기
+                </button>
+            </form>
+
+            <!-- 칭찬 카드 리스트 -->
+            <div id="praise-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-5 rounded-2xl bg-gradient-to-r from-pink-50 to-rose-50 border border-pink-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-pink-700 text-sm"><i class="fa-solid fa-star text-amber-400 mr-1"></i> 라스베이거스 쇼 디렉터</span>
+                        <span class="text-xs text-pink-400">★★★★★</span>
+                    </div>
+                    <p class="text-pink-950 font-medium text-sm">"소프트웨어 공학과 마술의 결합이라니! 22살의 나이에 이런 무대 장악력을 보여주다니 믿을 수 없다. 21세기 가장 혁신적인 마술사!"</p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-gradient-to-r from-pink-50 to-rose-50 border border-pink-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-pink-700 text-sm"><i class="fa-solid fa-star text-amber-400 mr-1"></i> FISM 세계마술연맹 심사위원</span>
+                        <span class="text-xs text-pink-400">★★★★★</span>
+                    </div>
+                    <p class="text-pink-950 font-medium text-sm">"관객의 심리를 꿰뚫어 보는 섬세함과 핑크빛 무대 연출이 완벽한 조화를 이뤘다. 기립박수가 멈추지 않는 위대한 공연이었다!"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 푸터 -->
+    <footer class="relative z-10 text-center py-10 px-4 text-pink-800/80 text-sm border-t border-pink-300/50 mt-12">
+        <p class="font-bold text-pink-900 mb-1">THE PINK ILLUSIONIST • 22-YEAR-OLD SOFTWARE ENGINEER & MAGICIAN</p>
+        <p>당신의 모든 상상은 현실이 되고, 세계는 당신의 이름에 기립박수를 보낼 것입니다.</p>
+    </footer>
+
+    <!-- 인터랙티브 스크립트 -->
+    <script>
+        // 1. 배경 반짝임 파티클 생성
+        function createSparkles() {
+            const container = document.getElementById('sparkle-container');
+            const sparkleCount = 28;
+            for (let i = 0; i < sparkleCount; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                const size = Math.random() * 6 + 3;
+                sparkle.style.width = `${size}px`;
+                sparkle.style.height = `${size}px`;
+                sparkle.style.left = `${Math.random() * 100}vw`;
+                sparkle.style.top = `${Math.random() * 100}vh`;
+                sparkle.style.animationDuration = `${Math.random() * 4 + 3}s`;
+                sparkle.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(sparkle);
+            }
+        }
+
+        // 2. 기립박수 폭죽(Confetti) 효과 및 카운터 증가
+        let applauseCount = 2222;
+        function triggerStandingOvation() {
+            applauseCount += 1;
+            document.getElementById('applause-counter').innerText = applauseCount.toLocaleString();
+
+            // 핑크 & 골드 컨페티 발사
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff69b4', '#ff1493', '#ffd700', '#ffffff', '#e64980']
+            });
+        }
+
+        // 3. 미래 예언 공개 기능
+        const prophecies = [
+            "2028년, 당신은 세계 최대 마술 컨벤션 피날레 무대에서 5,000명의 관객으로부터 10분간 기립박수를 받게 됩니다!",
+            "당신이 개발한 AI·AR 융합 마술 프로그램이 전 세계 마술의 역사를 새롭게 쓰며 '올해의 일루셔니스트' 상을 수상합니다!",
+            "둘째 특유의 재치와 컴퓨터공학의 정밀함이 만나, 전 세계 방송국이 가장 섭외하고 싶어 하는 슈퍼스타 마술사가 됩니다!"
+        ];
+        let prophecyIndex = 0;
+
+        function revealSecretProphecy() {
+            const box = document.getElementById('prophecy-box');
+            const text = document.getElementById('prophecy-text');
+            box.classList.remove('hidden');
+            text.innerText = prophecies[prophecyIndex];
+            prophecyIndex = (prophecyIndex + 1) % prophecies.length;
+            triggerStandingOvation();
+        }
+
+        // 4. 마술 카드 플립 인터랙션
+        function flipMagicCard(cardElement, cardName, message) {
+            const inner = cardElement.querySelector('.card-inner');
+            inner.classList.toggle('card-flipped');
+
+            const banner = document.getElementById('magic-result-banner');
+            banner.innerHTML = `
+                <div class="bg-white text-pink-950 px-6 py-3 rounded-2xl shadow-lg border-2 border-amber-300 animate-bounce">
+                    <span class="font-black text-pink-600">[${cardName}]</span> ${message}
+                </div>
+            `;
+            confetti({
+                particleCount: 35,
+                spread: 50,
+                origin: { y: 0.7 },
+                colors: ['#ff85a2', '#ffd700', '#ffffff']
+            });
+        }
+
+        // 5. 새로운 위대한 칭찬 메시지 추가
+        function addPraiseMessage(event) {
+            event.preventDefault();
+            const authorInput = document.getElementById('praise-author');
+            const praiseInput = document.getElementById('praise-input');
+            const list = document.getElementById('praise-list');
+
+            const author = authorInput.value.trim();
+            const message = praiseInput.value.trim();
+            if (!author || !message) return;
+
+            const newCard = document.createElement('div');
+            newCard.className = "p-5 rounded-2xl bg-gradient-to-r from-pink-100 to-rose-100 border-2 border-pink-400 shadow-md transition-all";
+            newCard.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-bold text-pink-800 text-sm"><i class="fa-solid fa-crown text-amber-500 mr-1"></i> ${escapeHTML(author)}</span>
+                    <span class="text-xs text-pink-600 font-bold">NEW 찬사</span>
+                </div>
+                <p class="text-pink-950 font-semibold text-sm">"${escapeHTML(message)}"</p>
+            `;
+
+            list.prepend(newCard);
+            authorInput.value = '';
+            praiseInput.value = '';
+            triggerStandingOvation();
+        }
+
+        // XSS 방지용 이스케이프 함수
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // 페이지 로드 시 반짝임 초기화
+        window.onload = function() {
+            createSparkles();
+        };
+    </script>
+</body>
+</html>
